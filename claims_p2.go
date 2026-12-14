@@ -148,9 +148,12 @@ func (c *P2Claims) SetInstID(v []byte) error {
 		return err
 	}
 
-	ueid := eat.UEID(v)
+	ueid, err := eat.UEIDFromBytes(v)
+	if err != nil {
+		return err
+	}
 
-	c.InstID = &ueid
+	c.InstID = ueid
 
 	return nil
 }
@@ -290,7 +293,7 @@ func (c P2Claims) GetNonce() ([]byte, error) { //nolint:gocritic
 		return nil, fmt.Errorf("%w: got %d nonces, want 1", ErrWrongSyntax, l)
 	}
 
-	n := v.GetI(0)
+	n := v.Get(0)
 	if err := ValidateNonce(n); err != nil {
 		return nil, err
 	}
@@ -305,11 +308,11 @@ func (c P2Claims) GetInstID() ([]byte, error) { //nolint:gocritic
 		return nil, ErrMandatoryClaimMissing
 	}
 
-	if err := ValidateInstID(*v); err != nil {
+	if err := ValidateInstID(v.Bytes()); err != nil {
 		return nil, err
 	}
 
-	return *v, nil
+	return v.Bytes(), nil
 }
 
 func (c P2Claims) GetVSI() (string, error) { //nolint:gocritic

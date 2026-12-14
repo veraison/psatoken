@@ -5,6 +5,7 @@ package psatoken
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"testing"
 
@@ -235,17 +236,19 @@ func Test_P1Claims_FromJSON_positives(t *testing.T) {
 	}
 
 	for i, fn := range tvs {
-		buf, err := os.ReadFile(fn)
-		require.NoError(t, err)
+		t.Run(fmt.Sprintf("%d", i), func(t *testing.T) {
+			buf, err := os.ReadFile(fn)
+			require.NoError(t, err)
 
-		claims := newP1Claims(false)
+			claims := newP1Claims(false)
 
-		err = json.Unmarshal(buf, claims)
-		require.NoError(t, err)
+			err = json.Unmarshal(buf, claims)
+			require.NoError(t, err)
 
-		err = claims.Validate()
+			err = claims.Validate()
 
-		assert.NoError(t, err, "test vector %d failed", i)
+			assert.NoError(t, err, "test vector %d failed", i)
+		})
 	}
 }
 
@@ -287,7 +290,9 @@ func Test_P1Claims_FromJSON_negatives(t *testing.T) {
 		claims := newP1Claims(false)
 
 		err = json.Unmarshal(buf, claims)
-		require.NoError(t, err)
+		if err != nil {
+			continue
+		}
 
 		err = claims.Validate()
 

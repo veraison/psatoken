@@ -4,6 +4,7 @@
 package psatoken
 
 import (
+	"fmt"
 	"os"
 	"testing"
 
@@ -274,24 +275,33 @@ func Test_DecodeUnvalidatedJSONClaims(t *testing.T) {
 	}
 	tvs := []TestVector{
 		// valid
+		// 0
 		{"testvectors/json/test-token-valid-minimalist-p1.json", &P1Claims{}},
+		// 1
 		{"testvectors/json/test-token-valid-minimalist-p2.json", &P2Claims{}},
 
 		// invalid
+		// 2
 		{"testvectors/json/test-boot-seed-invalid-long.json", &P2Claims{}},
-		{"testvectors/json/test-boot-seed-invalid-missing.json", &P2Claims{}},
+		// 3
+		{"testvectors/json/test-boot-seed-invalid-missing-p2.json", &P2Claims{}},
+		// 4
 		{"testvectors/json/test-hardware-version-invalid.json", &P2Claims{}},
+		// 5
 		{"testvectors/json/test-sw-components-invalid-missing.json", &P2Claims{}},
+		// 6
 		{"testvectors/json/test-security-lifecycle-invalid-state.json", &P2Claims{}},
 	}
 
-	for _, tv := range tvs {
-		buf, err := os.ReadFile(tv.Path)
-		require.NoError(t, err)
+	for i, tv := range tvs {
+		t.Run(fmt.Sprintf("%d", i), func(t *testing.T) {
+			buf, err := os.ReadFile(tv.Path)
+			require.NoError(t, err)
 
-		v, err := DecodeClaimsFromJSON(buf)
+			v, err := DecodeClaimsFromJSON(buf)
 
-		assert.NoError(t, err)
-		assert.IsType(t, tv.Expected, v)
+			assert.NoError(t, err)
+			assert.IsType(t, tv.Expected, v)
+		})
 	}
 }

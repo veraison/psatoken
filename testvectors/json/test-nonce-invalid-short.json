@@ -17,7 +17,7 @@
       "signer-id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA="
     }
   ],
-  "psa-nonce": "UZIA/w==",
+  "psa-nonce": "UZIA_w",
   "psa-instance-id": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAh",
   "psa-verification-service-indicator": "https://psa-verifier.org",
   "psa-profile": "PSA_IOT_PROFILE_1",
