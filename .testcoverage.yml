@@ -1,0 +1,6 @@
+# coverage.out is generated during make coverage
+profile: coverage.out
+
+threshold:
+  total: 89.0
+
