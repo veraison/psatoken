@@ -5,6 +5,7 @@ package psatoken
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"testing"
 
@@ -211,9 +212,9 @@ func Test_P2Claims_SetSecurityLifecycle_invalid(t *testing.T) {
 
 func Test_P2Claims_FromJSON_positives(t *testing.T) {
 	tvs := []string{
-		/* 0 */ "testvectors/json/test-token-valid-full.json",
+		/* 0 */ "testvectors/json/test-token-valid-full-p2.json",
 		/* 1 */ "testvectors/json/test-token-valid-minimalist-p2.json",
-		/* 2 */ "testvectors/json/test-boot-seed-invalid-missing.json", // missing boot seed ok for P2
+		/* 2 */ "testvectors/json/test-boot-seed-invalid-missing-p2.json", // missing boot seed ok for P2
 	}
 
 	for i, fn := range tvs {
@@ -264,16 +265,22 @@ func Test_P2Claims_FromJSON_negatives(t *testing.T) {
 	}
 
 	for i, fn := range tvs {
-		buf, err := os.ReadFile(fn)
-		require.NoError(t, err)
+		t.Run(fmt.Sprintf("%d", i), func(t *testing.T) {
+			buf, err := os.ReadFile(fn)
+			require.NoError(t, err)
 
-		claims := newP2Claims()
+			claims := newP2Claims()
 
-		err = json.Unmarshal(buf, claims)
-		require.NoError(t, err)
+			err = json.Unmarshal(buf, claims)
+			if err != nil {
+				// with latest EAT update, some validation now
+				// happens on unmarshal
+				return
+			}
 
-		err = claims.Validate()
-		assert.Error(t, err, "test vector %d failed", i)
+			err = claims.Validate()
+			assert.Error(t, err, "test vector %d failed", i)
+		})
 	}
 }
 
@@ -300,7 +307,7 @@ func Test_P2Claims_ToJSON_ok(t *testing.T) {
 		"signer-id": "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ="
 	  }
 	],
-	"psa-nonce": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+	"psa-nonce": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
 	"psa-instance-id": "AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
 	"psa-verification-service-indicator": "https://veraison.example/v1/challenge-response"	
 }`

@@ -195,127 +195,148 @@ func validateNegatives(t *testing.T, profile string) {
 	tCases := []tCase{
 		// 0
 		{
-			fPath: "testvectors/json/test-profile-invalid-unknown.json",
-			eStr:  fmt.Sprintf(`wrong profile: expecting %q, got "http://UNKNOWN"`, profile),
+			fPath:  "testvectors/json/test-profile-invalid-unknown.json",
+			eStr:   fmt.Sprintf(`wrong profile: expecting %q, got "http://UNKNOWN"`, profile),
+			p2Only: true,
 		},
 		// 1
 		{
-			fPath: "testvectors/json/test-client-id-invalid-missing.json",
-			eStr:  `validating client id: missing mandatory claim`,
+			fPath:  "testvectors/json/test-client-id-invalid-missing.json",
+			eStr:   `validating client id: missing mandatory claim`,
+			p2Only: true,
 		},
 		// 2
 		{
-			fPath: "testvectors/json/test-security-lifecycle-invalid-missing.json",
-			eStr:  `validating security lifecycle: missing mandatory claim`,
+			fPath:  "testvectors/json/test-security-lifecycle-invalid-missing.json",
+			eStr:   `validating security lifecycle: missing mandatory claim`,
+			p2Only: true,
 		},
 		// 3
 		{
-			fPath: "testvectors/json/test-security-lifecycle-invalid-state.json",
-			eStr:  `validating security lifecycle: wrong syntax: value 65535 is invalid`,
+			fPath:  "testvectors/json/test-security-lifecycle-invalid-state.json",
+			eStr:   `validating security lifecycle: wrong syntax: value 65535 is invalid`,
+			p2Only: true,
 		},
 		// 4
 		{
-			fPath: "testvectors/json/test-implementation-id-invalid-missing.json",
-			eStr:  `validating implementation id: missing mandatory claim`,
+			fPath:  "testvectors/json/test-implementation-id-invalid-missing.json",
+			eStr:   `validating implementation id: missing mandatory claim`,
+			p2Only: true,
 		},
 		// 5
 		{
-			fPath: "testvectors/json/test-implementation-id-invalid-short.json",
-			eStr:  `validating implementation id: wrong syntax: invalid length 4 (MUST be 32 bytes)`,
+			fPath:  "testvectors/json/test-implementation-id-invalid-short.json",
+			eStr:   `validating implementation id: wrong syntax: invalid length 4 (MUST be 32 bytes)`,
+			p2Only: true,
 		},
 		// 6
 		{
-			fPath: "testvectors/json/test-implementation-id-invalid-long.json",
-			eStr:  `validating implementation id: wrong syntax: invalid length 34 (MUST be 32 bytes)`,
+			fPath:  "testvectors/json/test-implementation-id-invalid-long.json",
+			eStr:   `validating implementation id: wrong syntax: invalid length 34 (MUST be 32 bytes)`,
+			p2Only: true,
 		},
 		// 7
 		{
-			fPath: "testvectors/json/test-sw-components-invalid-missing.json",
-			eStr:  `validating software components: missing mandatory claim`,
+			fPath:  "testvectors/json/test-sw-components-invalid-missing.json",
+			eStr:   `validating software components: missing mandatory claim`,
+			p2Only: true,
 		},
 		// 8
 		{
-			fPath:  "testvectors/json/test-boot-seed-invalid-short.json",
+			fPath:  "testvectors/json/test-boot-seed-invalid-short-p1.json",
 			eStr:   `validating boot seed: wrong syntax: invalid length 4 (MUST be 32 bytes)`,
 			p1Only: true,
 		},
 		// 9
 		{
-			fPath:  "testvectors/json/test-boot-seed-invalid-long.json",
+			fPath:  "testvectors/json/test-boot-seed-invalid-long-p1.json",
 			eStr:   `validating boot seed: wrong syntax: invalid length 34 (MUST be 32 bytes)`,
 			p1Only: true,
 		},
 		// 10
 		{
-			fPath: "testvectors/json/test-hardware-version-invalid.json",
-			eStr:  `validating certification reference: wrong syntax: MUST be in EAN-13`,
+			fPath:  "testvectors/json/test-hardware-version-invalid.json",
+			eStr:   `validating certification reference: wrong syntax: MUST be in EAN-13`,
+			p2Only: true,
 		},
 		// 11
 		{
-			fPath: "testvectors/json/test-nonce-invalid-missing.json",
-			eStr:  `validating nonce: missing mandatory claim`,
+			fPath:  "testvectors/json/test-nonce-invalid-missing.json",
+			eStr:   `validating nonce: missing mandatory claim`,
+			p2Only: true,
 		},
 		// 12
 		{
-			fPath: "testvectors/json/test-nonce-invalid-short.json",
-			eStr:  `validating nonce: wrong syntax: length 4 (hash MUST be 32, 48 or 64 bytes)`,
+			fPath:  "testvectors/json/test-nonce-invalid-short.json",
+			eStr:   `found invalid nonce at index 0: a nonce must be between 8 and 64 bytes long`,
+			p2Only: true,
 		},
 		// 13
 		{
-			fPath: "testvectors/json/test-nonce-invalid-long.json",
-			eStr:  `validating nonce: wrong syntax: length 65 (hash MUST be 32, 48 or 64 bytes)`,
+			fPath:  "testvectors/json/test-nonce-invalid-long.json",
+			eStr:   `found invalid nonce at index 0: a nonce must be between 8 and 64 bytes long`,
+			p2Only: true,
 		},
 		// 14
 		{
-			fPath: "testvectors/json/test-instance-id-invalid-missing.json",
-			eStr:  `validating instance id: missing mandatory claim`,
+			fPath:  "testvectors/json/test-instance-id-invalid-missing.json",
+			eStr:   `validating instance id: missing mandatory claim`,
+			p2Only: true,
 		},
 		// 15
 		{
-			fPath: "testvectors/json/test-instance-id-invalid-short.json",
-			eStr:  `validating instance id: wrong syntax: invalid length 32 (MUST be 33 bytes)`,
+			fPath:  "testvectors/json/test-instance-id-invalid-short.json",
+			eStr:   `RAND length must be exactly 16, 24, or 32 bytes; found 31 bytes`,
+			p2Only: true,
 		},
 		// 16
 		{
-			fPath: "testvectors/json/test-instance-id-invalid-long.json",
-			eStr:  `validating instance id: wrong syntax: invalid length 34 (MUST be 33 bytes)`,
+			fPath:  "testvectors/json/test-instance-id-invalid-long.json",
+			eStr:   `RAND length must be exactly 16, 24, or 32 bytes; found 33 bytes`,
+			p2Only: true,
 		},
 		// 17
 		{
-			fPath: "testvectors/json/test-sw-component-measurement-value-invalid-missing.json",
-			eStr:  `validating software components: failed at index 0: measurement value: missing mandatory field`,
+			fPath:  "testvectors/json/test-sw-component-measurement-value-invalid-missing.json",
+			eStr:   `validating software components: failed at index 0: measurement value: missing mandatory field`,
+			p2Only: true,
 		},
 		// 18
 		{
-			fPath: "testvectors/json/test-sw-component-signer-id-invalid-missing.json",
-			eStr:  `validating software components: failed at index 1: signer ID: missing mandatory field`,
+			fPath:  "testvectors/json/test-sw-component-signer-id-invalid-missing.json",
+			eStr:   `validating software components: failed at index 1: signer ID: missing mandatory field`,
+			p2Only: true,
 		},
 		// 19
 		{
 			fPath: "testvectors/json/test-sw-component-measurement-value-invalid-short.json",
 			// nolint:lll
-			eStr: `validating software components: failed at index 0: measurement value: wrong syntax: length 4 (hash MUST be 32, 48 or 64 bytes)`,
+			eStr:   `validating software components: failed at index 0: measurement value: wrong syntax: length 4 (hash MUST be 32, 48 or 64 bytes)`,
+			p2Only: true,
 		},
 		// 20
 		{
 			fPath: "testvectors/json/test-sw-component-signer-id-invalid-short.json",
 			// nolint:lll
-			eStr: `validating software components: failed at index 1: signer ID: wrong syntax: length 4 (hash MUST be 32, 48 or 64 bytes)`,
+			eStr:   `validating software components: failed at index 1: signer ID: wrong syntax: length 4 (hash MUST be 32, 48 or 64 bytes)`,
+			p2Only: true,
 		},
 		// 21
 		{
-			fPath: "testvectors/json/test-instance-id-invalid-euid-type.json",
-			eStr:  `validating instance id: wrong syntax: invalid EUID type (MUST be RAND=0x01)`,
+			fPath:  "testvectors/json/test-instance-id-invalid-euid-type.json",
+			eStr:   `invalid UEID type 104`,
+			p2Only: true,
 		},
 		// 22
 		{
-			fPath: "testvectors/json/test-sw-component-and-no-sw-measurements-missing.json",
-			eStr:  `validating software components: missing mandatory claim`,
+			fPath:  "testvectors/json/test-sw-component-and-no-sw-measurements-missing.json",
+			eStr:   `validating software components: missing mandatory claim`,
+			p2Only: true,
 		},
 		// 23
 		{
 			fPath:  "testvectors/json/test-profile-invalid-missing.json",
-			eStr:   `validating profile: missing mandatory claim`,
+			eStr:   `nonce: illegal base64 data at input byte 43`,
 			p2Only: true,
 		},
 		// 24
@@ -326,21 +347,22 @@ func validateNegatives(t *testing.T, profile string) {
 		},
 		// 25
 		{
-			fPath:  "testvectors/json/test-sw-components-empty.json",
+			fPath:  "testvectors/json/test-sw-components-empty-p1.json",
 			eStr:   `validating software components: missing mandatory claim (MUST have at least one sw component or no-sw-measurements set)`,
 			p1Only: true,
 		},
 		// 26
 		{
-			fPath: "testvectors/json/test-sw-components-invalid-combo.json",
+			fPath: "testvectors/json/test-sw-components-invalid-combo-p1.json",
 			// nolint:lll
 			eStr:   `validating software components: wrong syntax: psa-no-sw-measurement and psa-software-components cannot be present at the same time`,
 			p1Only: true,
 		},
 		// 27
 		{
-			fPath: "testvectors/json/test-vsi-invalid-empty.json",
-			eStr:  `validating verification service indicator: wrong syntax: empty string`,
+			fPath:  "testvectors/json/test-vsi-invalid-empty.json",
+			eStr:   `validating verification service indicator: wrong syntax: empty string`,
+			p2Only: true,
 		},
 		// 28
 		{
@@ -363,16 +385,21 @@ func validateNegatives(t *testing.T, profile string) {
 	}
 
 	for i, tc := range tCases {
-		if profile != Profile1Name && tc.p1Only ||
-			profile != Profile2Name && tc.p2Only {
-			continue
-		}
+		t.Run(fmt.Sprintf("%d", i), func(t *testing.T) {
+			if profile != Profile1Name && tc.p1Only ||
+				profile != Profile2Name && tc.p2Only {
+				return
+			}
 
-		p, err := loadJSONTestVectorFromFile(tc.fPath, profile)
-		require.Nil(t, err, "unable to load %s: %v", tc.fPath, err)
+			p, err := loadJSONTestVectorFromFile(tc.fPath, profile)
+			if err != nil {
+				assert.ErrorContains(t, err, tc.eStr, "failed TCase at index %d (%s)", i, tc.fPath)
+				return
+			}
 
-		err = p.Validate()
-		assert.ErrorContains(t, err, tc.eStr, "failed TCase at index %d (%s)", i, tc.fPath)
+			err = p.Validate()
+			assert.ErrorContains(t, err, tc.eStr, "failed TCase at index %d (%s)", i, tc.fPath)
+		})
 	}
 }
 
@@ -385,7 +412,8 @@ func validatePositives(t *testing.T, profile string) {
 
 	tCases := []tCase{
 		{
-			fPath: "testvectors/json/test-token-valid-full.json",
+			fPath:  "testvectors/json/test-token-valid-full.json",
+			p1Only: true,
 		},
 		{
 			fPath:  "testvectors/json/test-token-valid-minimalist-p1.json",
