@@ -6,21 +6,18 @@ export SHELL := /bin/bash
 GOPKG := github.com/veraison/psatoken
 GOPKG += github.com/veraison/psatoken/encoding
 
+include mk/cover.mk
 include mk/lint.mk
 
 
 ifeq ($(MAKECMDGOALS),test)
 GOTEST_ARGS ?= -v -race $(GOPKG)
-else
-  ifeq ($(MAKECMDGOALS),test-cover)
-  GOTEST_ARGS ?= -short -cover $(GOPKG)
-  endif
 endif
 
 COVER_THRESHOLD := $(shell grep '^name: cover' .github/workflows/ci-go-cover.yml | cut -c13-)
 
-.PHONY: test test-cover
-test test-cover: ; go test $(GOTEST_ARGS)
+.PHONY: test
+test: ; go test $(GOTEST_ARGS)
 
 presubmit:
 	@echo
