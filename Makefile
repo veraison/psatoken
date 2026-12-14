@@ -6,14 +6,8 @@ export SHELL := /bin/bash
 GOPKG := github.com/veraison/psatoken
 GOPKG += github.com/veraison/psatoken/encoding
 
-GOLINT ?= golangci-lint
+include mk/lint.mk
 
-ifeq ($(MAKECMDGOALS),lint)
-GOLINT_ARGS ?= run --timeout=3m -E dupl -E gocritic -E gosimple -E lll -E prealloc
-endif
-
-.PHONY: lint
-lint: ; $(GOLINT) $(GOLINT_ARGS)
 
 ifeq ($(MAKECMDGOALS),test)
 GOTEST_ARGS ?= -v -race $(GOPKG)
