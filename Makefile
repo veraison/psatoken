@@ -19,6 +19,16 @@ COVER_THRESHOLD := $(shell grep '^name: cover' .github/workflows/ci-go-cover.yml
 .PHONY: test
 test: ; go test $(GOTEST_ARGS)
 
+FUZZTIME ?= 30s
+FUZZ_TARGETS ?= FuzzClaimsCBOR FuzzClaimsJSON FuzzEvidence
+
+# go only supports fuzzing one target at a time
+.PHONY: fuzz
+fuzz:
+	@set -e; for target in $(FUZZ_TARGETS); do \
+		go test -run '^$$' -fuzz "^$$target\$$" -fuzztime $(FUZZTIME) .; \
+	done
+
 presubmit:
 	@echo
 	@echo ">>> Check that the reported coverage figures are $(COVER_THRESHOLD)"
@@ -37,6 +47,7 @@ help:
 	@echo "Available targets:"
 	@echo "  * test:       run unit tests for $(GOPKG)"
 	@echo "  * test-cover: run unit tests and measure coverage for $(GOPKG)"
+	@echo "  * fuzz:       run each fuzz target for FUZZTIME (default: 30s)"
 	@echo "  * licenses:   check licenses of dependent packages"
 	@echo "  * lint:       lint sources using default configuration"
 	@echo "  * presubmit:  check you are ready to push your local branch to remote"
