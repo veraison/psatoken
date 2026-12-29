@@ -15,6 +15,9 @@ import (
 	cbor "github.com/fxamacker/cbor/v2"
 )
 
+// CBOR value to mark an item as indefinite length (RFC 8949, Section 3.2)
+const indefiniteLength = 31
+
 // SerializeStructToCBOR serializes the provided struct to CBOR using the
 // provided EncMode. The behavior is broadly equivalent to calling
 // em.Marashal(source), with the exception that embedded structs will be
@@ -328,7 +331,7 @@ func (o *structFieldsCBOR) FromCBOR(dm cbor.DecMode, data []byte) error {
 		return err
 	}
 
-	if mapLen != 0 {
+	if additionalInfo != indefiniteLength {
 		o.Fields = make(map[int]cbor.RawMessage, mapLen)
 
 		for i := 0; i < mapLen; i++ {
@@ -337,7 +340,7 @@ func (o *structFieldsCBOR) FromCBOR(dm cbor.DecMode, data []byte) error {
 				return fmt.Errorf("map item %d: %w", i, err)
 			}
 		}
-	} else { // mapLen == 0 --> indefinite encoding
+	} else {
 		o.Fields = make(map[int]cbor.RawMessage)
 
 		i := 0
@@ -417,7 +420,7 @@ func processAdditionalInfo(
 		default:
 			return 0, nil, errors.New("cbor: cannot decode length value of 8 bytes")
 		}
-	} else if additionalInfo == 31 {
+	} else if additionalInfo == indefiniteLength {
 		mapLen = 0 // indefinite encoding
 	} else {
 		return 0, nil, fmt.Errorf("cbor: unexpected additional information value %d", additionalInfo)
