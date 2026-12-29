@@ -6,6 +6,10 @@ package psatoken
 import (
 	"fmt"
 	"log"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func ExampleRFC9783Claims_unmarshalCBOR() {
@@ -155,4 +159,23 @@ func claims9783ExampleSetup() *RFC9783Claims {
 	}
 
 	return claims
+}
+
+func Test_RFC9783Claims_ignore_P2_boot_seed(t *testing.T) {
+	encoded := mustHexDecode(t, testEncodedRFC9783ClaimsAll)
+	require.Equal(t, byte(0xa9), encoded[0]) // map with 9 entries
+
+	// add the P2 boot seed (2397) as 10th entry
+	encoded[0]++
+	encoded = append(encoded, 0x19, 0x09, 0x5d, 0x48, 1, 2, 3, 4, 5, 6, 7, 8)
+
+	claims, err := DecodeAndValidateClaimsFromCBOR(encoded)
+	require.NoError(t, err)
+
+	expected, err := DecodeAndValidateClaimsFromCBOR(mustHexDecode(t, testEncodedRFC9783ClaimsAll))
+	require.NoError(t, err)
+	assert.Equal(t, expected, claims)
+
+	_, err = ValidateAndEncodeClaimsToJSON(claims)
+	assert.NoError(t, err)
 }

@@ -74,7 +74,15 @@ func (o RFC9783Claims) MarshalCBOR() ([]byte, error) { //nolint:gocritic
 // CBOR library. Use DecodeClaimsFromCBOR or DecodeAndValidateClaimsFromCBOR to
 // decode untrusted data.
 func (o *RFC9783Claims) UnmarshalCBOR(data []byte) error {
-	return encoding.PopulateStructFromCBOR(dm, data, o)
+	if err := encoding.PopulateStructFromCBOR(dm, data, o); err != nil {
+		return err
+	}
+
+	// The embedded P2Claims also decode their own boot seed key (2397). It is
+	// not part of this profile, so ignore it like any other unknown claim.
+	o.P2Claims.BootSeed = nil
+
+	return nil
 }
 
 func (o RFC9783Claims) MarshalJSON() ([]byte, error) { //nolint:gocritic
