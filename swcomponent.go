@@ -3,6 +3,8 @@
 
 package psatoken
 
+import "errors"
+
 // SwComponent is the internal representation of a Software Component
 type SwComponent struct {
 	MeasurementType  *string `cbor:"1,keyasint,omitempty" json:"measurement-type,omitempty"`
@@ -12,8 +14,12 @@ type SwComponent struct {
 	MeasurementDesc  *string `cbor:"6,keyasint,omitempty" json:"measurement-description,omitempty"`
 }
 
-func (sc SwComponent) Validate() error {
-	return ValidateSwComponent(&sc)
+func (sc *SwComponent) Validate() error {
+	if sc == nil {
+		return errors.New("component is null")
+	}
+
+	return ValidateSwComponent(sc)
 }
 
 func (sc SwComponent) GetMeasurementValue() ([]byte, error) {
