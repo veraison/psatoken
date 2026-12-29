@@ -316,3 +316,23 @@ func Test_P2Claims_ToJSON_ok(t *testing.T) {
 	assert.NoError(t, err)
 	assert.JSONEq(t, expected, string(actual))
 }
+
+func Test_P2Claims_setters_match_validation(t *testing.T) {
+	for _, profile := range []string{Profile2Name, RFC9783ProfileName} {
+		t.Run(profile, func(t *testing.T) {
+			c, err := NewClaims(profile)
+			require.NoError(t, err)
+
+			// EAN-13 without the +5 is only valid for P1
+			err = c.SetCertificationReference(testCertificationReferenceP1)
+			assert.EqualError(t, err, "wrong syntax: MUST be in EAN-13+5 format")
+			assert.NoError(t, c.SetCertificationReference(testCertificationReferenceP2))
+
+			for _, scs := range [][]ISwComponent{nil, {}} {
+				err = c.SetSoftwareComponents(scs)
+				assert.EqualError(t, err, "wrong syntax: there MUST be at least one entry")
+			}
+			assert.NoError(t, c.SetSoftwareComponents(testSoftwareComponents))
+		})
+	}
+}
