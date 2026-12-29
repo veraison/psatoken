@@ -21,10 +21,6 @@ linters:
     goconst:
       min-len: 2
       min-occurrences: 3
-      ignore-string-values:
-      - error
-      - kv_key
-      - https
     gocritic:
       enabled-tags:
       - diagnostic
@@ -46,8 +42,6 @@ linters:
     presets:
     - common-false-positives
     - std-error-handling
-    - comments
-    - legacy
     rules:
     - path: _test\.go
       linters:
@@ -55,22 +49,9 @@ linters:
       - goconst
       - gosec
       - lll
-    - path: plugins/scheme/nvidia/nvat_bindings\.go
-      linters:
-      - lll
-    generated: lax
-    paths:
-    - third_party$
 formatters:
   enable:
   - goimports
-  exclusions:
-    generated: lax
-    paths:
-    - third_party$
-    - mock_.*.go
-    - plugins/scheme/nvidia/nvat_bindings\.go
-    - _test\.go
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0
