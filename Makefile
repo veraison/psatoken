@@ -14,14 +14,12 @@ ifeq ($(MAKECMDGOALS),test)
 GOTEST_ARGS ?= -v -race $(GOPKG)
 endif
 
-COVER_THRESHOLD := $(shell grep '^name: cover' .github/workflows/ci-go-cover.yml | cut -c13-)
-
 .PHONY: test
 test: ; go test $(GOTEST_ARGS)
 
 presubmit:
 	@echo
-	@echo ">>> Check that the reported coverage figures are $(COVER_THRESHOLD)"
+	@echo ">>> Check that the reported coverage figures are above the threshold"
 	@echo
 	$(MAKE) test-cover
 	@echo
@@ -36,8 +34,8 @@ licenses: ; @./scripts/licenses.sh
 help:
 	@echo "Available targets:"
 	@echo "  * test:       run unit tests for $(GOPKG)"
-	@echo "  * test-cover: run unit tests and measure coverage for $(GOPKG)"
+	@echo "  * test-cover: run unit tests and check coverage against .testcoverage.yml"
 	@echo "  * licenses:   check licenses of dependent packages"
-	@echo "  * lint:       lint sources using default configuration"
+	@echo "  * lint:       lint sources using .golangci.yml"
 	@echo "  * presubmit:  check you are ready to push your local branch to remote"
 	@echo "  * help:       print this menu"
