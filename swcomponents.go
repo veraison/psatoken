@@ -87,6 +87,10 @@ func validateAndConvert[I ISwComponent](vals []ISwComponent) ([]I, error) {
 	ret := make([]I, len(vals))
 
 	for i, sc := range vals {
+		if sc == nil {
+			return nil, fmt.Errorf("failed at index %d: %w", i, errNilSwComponent)
+		}
+
 		if err := sc.Validate(); err != nil {
 			return nil, fmt.Errorf("failed at index %d: %w", i, err)
 		}

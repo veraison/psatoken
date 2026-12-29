@@ -218,6 +218,10 @@ func ValidateSwComponents(scs []ISwComponent) error {
 	}
 
 	for i, sc := range scs {
+		if sc == nil {
+			return fmt.Errorf("failed at index %d: %w", i, errNilSwComponent)
+		}
+
 		if err := sc.Validate(); err != nil {
 			return fmt.Errorf("failed at index %d: %w", i, err)
 		}

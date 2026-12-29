@@ -34,6 +34,16 @@ func Test_SwComponents_Validate(t *testing.T) {
 	assert.EqualError(t, err, "failed at index 0: signer ID: missing mandatory field")
 }
 
+func Test_SwComponents_nil_interface(t *testing.T) {
+	expected := "failed at index 0: component is null"
+	vals := []ISwComponent{nil}
+
+	var scs SwComponents[*SwComponent]
+	assert.EqualError(t, scs.Add(vals...), expected)
+	assert.EqualError(t, scs.Replace(vals), expected)
+	assert.EqualError(t, ValidateSwComponents(vals), expected)
+}
+
 func Test_SwComponents_Add(t *testing.T) {
 	scs := SwComponents[*SwComponent]{
 		values: []*SwComponent{
