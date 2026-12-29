@@ -42,6 +42,10 @@ func SerializeStructToCBOR(em cbor.EncMode, source any) ([]byte, error) {
 // structs' fields will be  treated as their parents' fields (rather than the
 // default behavior of treating the embedded struct as a single field of its
 // parent).
+//
+// PopulateStructFromCBOR is meant to be called by implementations of
+// cbor.Unmarshaler. Use dm.Wellformed to check untrusted data before calling it
+// directly.
 func PopulateStructFromCBOR(dm cbor.DecMode, data []byte, dest any) error {
 	rawMap := newStructFieldsCBOR()
 
@@ -314,6 +318,10 @@ func (o *structFieldsCBOR) FromCBOR(dm cbor.DecMode, data []byte) error {
 			return err
 		}
 
+		if len(rest) == 0 {
+			return errors.New("unexpected EOF")
+		}
+
 		header = rest[0]
 		rest = rest[1:]
 		majorType = (0xe0 & header) >> 5
@@ -331,9 +339,10 @@ func (o *structFieldsCBOR) FromCBOR(dm cbor.DecMode, data []byte) error {
 		return err
 	}
 
-	if additionalInfo != indefiniteLength {
-		o.Fields = make(map[int]cbor.RawMessage, mapLen)
+	o.Fields = make(map[int]cbor.RawMessage)
+	o.Keys = nil
 
+	if additionalInfo != indefiniteLength {
 		for i := 0; i < mapLen; i++ {
 			rest, err = o.unmarshalKeyValue(dm, rest)
 			if err != nil {
@@ -341,8 +350,6 @@ func (o *structFieldsCBOR) FromCBOR(dm cbor.DecMode, data []byte) error {
 			}
 		}
 	} else {
-		o.Fields = make(map[int]cbor.RawMessage)
-
 		i := 0
 		done := false
 		for len(rest) > 0 {

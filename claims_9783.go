@@ -70,6 +70,9 @@ func (o RFC9783Claims) MarshalCBOR() ([]byte, error) { //nolint:gocritic
 	return encoding.SerializeStructToCBOR(em, &o)
 }
 
+// UnmarshalCBOR implements cbor.Unmarshaler and is meant to be called by the
+// CBOR library. Use DecodeClaimsFromCBOR or DecodeAndValidateClaimsFromCBOR to
+// decode untrusted data.
 func (o *RFC9783Claims) UnmarshalCBOR(data []byte) error {
 	return encoding.PopulateStructFromCBOR(dm, data, o)
 }
