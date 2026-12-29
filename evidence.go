@@ -56,6 +56,10 @@ type Evidence struct {
 // SetClaims attaches the supplied claims to the Evidence instance.
 // Only successfully validated claims are allowed to be set.
 func (e *Evidence) SetClaims(claims IClaims) error {
+	if claims == nil {
+		return errNilClaims
+	}
+
 	if err := claims.Validate(); err != nil {
 		return fmt.Errorf("validation failed: %w", err)
 	}
@@ -70,6 +74,10 @@ func (e *Evidence) SetClaims(claims IClaims) error {
 // A call to this function on Evidence that has not been successfully verified
 // is meaningless.
 func (e *Evidence) GetInstanceID() *[]byte {
+	if e.Claims == nil {
+		return nil
+	}
+
 	instID, err := e.Claims.GetInstID()
 	if err != nil {
 		return nil
@@ -81,6 +89,10 @@ func (e *Evidence) GetInstanceID() *[]byte {
 // PSA token or a nil pointer if no suitable ImplementationID could
 // be located.
 func (e *Evidence) GetImplementationID() *[]byte {
+	if e.Claims == nil {
+		return nil
+	}
+
 	implID, err := e.Claims.GetImplID()
 	if err != nil {
 		return nil
