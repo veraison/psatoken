@@ -280,14 +280,16 @@ func (o *structFieldsJSON) ToJSON() ([]byte, error) {
 }
 
 func (o *structFieldsJSON) FromJSON(data []byte) error {
-	if err := json.Unmarshal(data, &o.Fields); err != nil {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
 		return err
 	}
 
-	return o.unmarshalKeys(data)
+	return o.addInOrder(data, fields)
 }
 
-func (o *structFieldsJSON) unmarshalKeys(data []byte) error {
+// addInOrder errors if a key appears more than once.
+func (o *structFieldsJSON) addInOrder(data []byte, fields map[string]json.RawMessage) error {
 
 	decoder := json.NewDecoder(bytes.NewReader(data))
 
@@ -299,8 +301,6 @@ func (o *structFieldsJSON) unmarshalKeys(data []byte) error {
 	if token != json.Delim('{') {
 		return errors.New("expected start of object")
 	}
-
-	var keys []string
 
 	for {
 		token, err = decoder.Token()
@@ -317,14 +317,14 @@ func (o *structFieldsJSON) unmarshalKeys(data []byte) error {
 			return fmt.Errorf("expected string, found %T", token)
 		}
 
-		keys = append(keys, key)
+		if err := o.Add(key, fields[key]); err != nil {
+			return err
+		}
 
 		if err := skipValue(decoder); err != nil {
 			return err
 		}
 	}
-
-	o.Keys = keys
 
 	return nil
 }

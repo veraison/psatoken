@@ -91,6 +91,18 @@ func Test_PopulateStructFromJSON(t *testing.T) {
 	require.NoError(t, err)
 }
 
+func Test_PopulateStructFromJSON_duplicate_key(t *testing.T) {
+	var v struct {
+		FieldOne string `json:"field-one"`
+		FieldTwo int    `json:"field-two"`
+	}
+
+	data := []byte(`{"field-one": "acme", "field-two": 6, "field-two": 7}`)
+
+	err := PopulateStructFromJSON(data, &v)
+	assert.EqualError(t, err, `duplicate JSON key: "field-two"`)
+}
+
 func Test_structFieldsJSON_CRUD(t *testing.T) {
 	sf := newStructFieldsJSON()
 
