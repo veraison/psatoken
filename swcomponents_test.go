@@ -57,3 +57,28 @@ func Test_SwComponents_Add(t *testing.T) {
 	})
 	assert.EqualError(t, err, "failed at index 0: signer ID: missing mandatory field")
 }
+
+func Test_SwComponents_null(t *testing.T) {
+	expected := "failed at index 0: component is null"
+
+	decoders := map[string]func(*SwComponents[*SwComponent]) error{
+		"CBOR null":      func(scs *SwComponents[*SwComponent]) error { return scs.UnmarshalCBOR([]byte{0x81, 0xf6}) },
+		"CBOR undefined": func(scs *SwComponents[*SwComponent]) error { return scs.UnmarshalCBOR([]byte{0x81, 0xf7}) },
+		"JSON null":      func(scs *SwComponents[*SwComponent]) error { return scs.UnmarshalJSON([]byte(`[null]`)) },
+	}
+
+	for title, decode := range decoders {
+		t.Run(title, func(t *testing.T) {
+			var scs SwComponents[*SwComponent]
+			require.NoError(t, decode(&scs))
+
+			assert.EqualError(t, scs.Validate(), expected)
+
+			_, err := scs.Values()
+			assert.EqualError(t, err, expected)
+		})
+	}
+
+	var scs SwComponents[*SwComponent]
+	assert.EqualError(t, scs.Replace([]ISwComponent{(*SwComponent)(nil)}), expected)
+}
