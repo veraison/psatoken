@@ -106,6 +106,10 @@ func ValidateClaims(c IClaims) error {
 // IClaims that were provided as input. An error is returned instead if the
 // provided claims are invalid or if the encoding fails.
 func ValidateAndEncodeClaimsToCBOR(c IClaims) ([]byte, error) {
+	if c == nil {
+		return nil, errNilClaims
+	}
+
 	if err := c.Validate(); err != nil {
 		return nil, err
 	}
@@ -123,6 +127,10 @@ func EncodeClaimsToCBOR(c IClaims) ([]byte, error) {
 // IClaims that were provided as input. An error is returned instead if the
 // provided claims are invalid or if the encoding fails.
 func ValidateAndEncodeClaimsToJSON(c IClaims) ([]byte, error) {
+	if c == nil {
+		return nil, errNilClaims
+	}
+
 	if err := c.Validate(); err != nil {
 		return nil, err
 	}

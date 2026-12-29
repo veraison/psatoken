@@ -339,3 +339,17 @@ func TestEvidence_SignUnvalidated(t *testing.T) {
 	err = EvidenceOut.Verify(pk)
 	assert.EqualError(t, err, "signature verification failed: verification error")
 }
+
+func TestEvidence_no_claims(t *testing.T) {
+	var ev Evidence
+
+	assert.Nil(t, ev.GetInstanceID())
+	assert.Nil(t, ev.GetImplementationID())
+	assert.EqualError(t, ev.SetClaims(nil), "no claims set")
+
+	_, err := ev.ValidateAndSign(signerFromJWK(t, testECKeyA))
+	assert.EqualError(t, err, "no claims set")
+
+	_, err = ValidateAndEncodeClaimsToJSON(nil)
+	assert.EqualError(t, err, "no claims set")
+}

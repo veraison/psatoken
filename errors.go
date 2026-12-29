@@ -24,6 +24,7 @@ var (
 	ErrFieldNotInProfile     = fmt.Errorf("field %w", ErrNotInProfile)
 
 	errNilSwComponent = errors.New("component is null")
+	errNilClaims      = errors.New("no claims set")
 )
 
 // FilterError takes the output of IClaims getters and returns only the
